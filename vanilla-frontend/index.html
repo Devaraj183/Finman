@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finman - Personal Finance Advisor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+    <!-- Auth Section -->
+    <div id="auth-section" class="auth-wrapper">
+        <div class="auth-card">
+            <h1 class="auth-title">Finman</h1>
+            
+            <!-- Login Form -->
+            <form id="login-form" class="auth-form active">
+                <h2>Welcome Back</h2>
+                <input type="email" id="login-email" placeholder="Email" required>
+                <input type="password" id="login-password" placeholder="Password" required>
+                <button type="submit" class="btn-primary">Login</button>
+                <p class="auth-switch">Don't have an account? <a href="#" id="show-register">Sign Up</a></p>
+                <div id="login-error" class="error-msg"></div>
+            </form>
+
+            <!-- Register Form -->
+            <form id="register-form" class="auth-form">
+                <h2>Create Account</h2>
+                <input type="email" id="register-email" placeholder="Email" required>
+                <input type="password" id="register-password" placeholder="Password" required>
+                <button type="submit" class="btn-primary">Register</button>
+                <p class="auth-switch">Already have an account? <a href="#" id="show-login">Login</a></p>
+                <div id="register-error" class="error-msg"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- App Section -->
+    <div id="app-section" class="app-layout" style="display: none;">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i data-lucide="diamond" class="logo-icon"></i>
+                <span>Finman</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-target="dashboard">
+                    <i data-lucide="layout-dashboard"></i> Dashboard
+                </a>
+                <a href="#" class="nav-item" data-target="transactions">
+                    <i data-lucide="list-ordered"></i> Transactions
+                </a>
+                <a href="#" class="nav-item" data-target="goals">
+                    <i data-lucide="target"></i> Goals
+                </a>
+                <a href="#" class="nav-item" data-target="ai">
+                    <i data-lucide="bot"></i> AI Advisor
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a href="#" class="nav-item" id="logout-btn">
+                    <i data-lucide="log-out"></i> Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- Dashboard Page -->
+            <div id="dashboard" class="page-content active">
+                <header class="page-header">
+                    <h1>Dashboard</h1>
+                    <button class="profile-btn"><i data-lucide="user"></i></button>
+                </header>
+
+                <div class="summary-cards">
+                    <div class="card summary-card">
+                        <h3>Total Balance</h3>
+                        <div class="amount" id="dash-balance">₹0</div>
+                    </div>
+                    <div class="card summary-card">
+                        <h3>Income</h3>
+                        <div class="amount success" id="dash-income">₹0</div>
+                    </div>
+                    <div class="card summary-card">
+                        <h3>Expenses</h3>
+                        <div class="amount danger" id="dash-expense">₹0</div>
+                    </div>
+                </div>
+
+                <div class="charts-container grid-layout">
+                    <div class="card chart-card col-8">
+                        <h3>Income vs Expenses</h3>
+                        <canvas id="statsChart"></canvas>
+                    </div>
+                    <div class="card chart-card col-4">
+                        <h3>Expense Breakdown</h3>
+                        <canvas id="expenseChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transactions Page -->
+            <div id="transactions" class="page-content">
+                <header class="page-header">
+                    <h1>Transactions</h1>
+                </header>
+
+                <div class="grid-layout">
+                    <div class="col-4">
+                        <div class="card form-card">
+                            <h3>Add Transaction</h3>
+                            <form id="add-transaction-form">
+                                <select id="tx-type" required>
+                                    <option value="income">Income</option>
+                                    <option value="expense">Expense</option>
+                                    <option value="savings">Savings</option>
+                                </select>
+                                <input type="number" id="tx-amount" placeholder="Amount" required>
+                                <input type="text" id="tx-category" placeholder="Category" required>
+                                <input type="text" id="tx-desc" placeholder="Description" required>
+                                <button type="submit" class="btn-pill">Add Transaction</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-8">
+                        <div class="card table-card">
+                            <h3>History</h3>
+                            <table class="transaction-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Description</th>
+                                        <th>Category</th>
+                                        <th>Amount</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactions-body">
+                                    <!-- Populated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Goals Page -->
+            <div id="goals" class="page-content">
+                <header class="page-header">
+                    <h1>Financial Goals</h1>
+                </header>
+
+                <div class="grid-layout">
+                    <div class="col-4">
+                        <div class="card form-card">
+                            <h3>Create Goal</h3>
+                            <form id="add-goal-form">
+                                <input type="text" id="goal-name" placeholder="Goal Name" required>
+                                <input type="number" id="goal-target" placeholder="Target Amount" required>
+                                <input type="number" id="goal-current" placeholder="Initial Saving" value="0">
+                                <input type="text" id="goal-category" placeholder="Category" required>
+                                <button type="submit" class="btn-pill">Save Goal</button>
+                            </form>
+                        </div>
+                        <div class="card summary-card purple-card mt-20">
+                            <h3>Total Saved for Goals</h3>
+                            <div class="amount" id="total-saved-goals">₹0</div>
+                        </div>
+                    </div>
+                    <div class="col-8">
+                        <div class="goals-grid" id="goals-container">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Advisor Page -->
+            <div id="ai" class="page-content">
+                <header class="page-header">
+                    <h1>AI Advisor</h1>
+                </header>
+
+                <div class="card chat-card">
+                    <div class="chat-window" id="chat-window">
+                        <div class="chat-message bot">
+                            Hello! I'm your Finman AI Advisor. How can I help you with your finances today?
+                        </div>
+                    </div>
+                    <form id="chat-form" class="chat-input-area">
+                        <input type="text" id="chat-input" placeholder="Ask a financial question..." required>
+                        <button type="submit" class="btn-pill"><i data-lucide="send"></i></button>
+                    </form>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
