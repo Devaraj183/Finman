@@ -1,4 +1,4 @@
-# Aura Wealth - AI Financial Advisor
+# Finman - AI Financial Advisor
 
 Aura Wealth is a comprehensive, AI-driven personal finance management application designed to help users track transactions, set saving goals, and receive personalized financial advice. The platform features a rich, responsive user interface and a robust backend to handle secure authentication and data management.
 
